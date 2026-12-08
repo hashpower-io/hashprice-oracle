@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lumerin-protocol/hashprice-oracle.git",
+    "url": "git+https://github.com/hashpower-io/hashprice-oracle.git",
     "directory": "oracle-abi"
   },
   "keywords": ["hashpower", "hashprice", "oracle", "abi", "base", "chainlink", "viem"],

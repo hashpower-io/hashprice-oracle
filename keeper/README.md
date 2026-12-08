@@ -31,7 +31,7 @@ All business logic lives in `src/core/` and depends only on `fetch()`, `viem`, a
 - `GET /health` on `HEALTH_PORT` returns 503 when no tick has completed for 3 minutes; the ECS health check then replaces the task.
 - Logs are pino JSON with an `event` field (`tick`, `tick_error`, `relayed`, `tx_unmined`, `fee_bump`) that the CloudWatch metric filters in `.bedrock/.terragrunt/71_metric_filters.tf` read.
 
-`deploy-keeper.yml` builds `ghcr.io/lumerin-protocol/hashprice-oracle-keeper` and deploys it with the env from `config/<env>.env`. `PRIVATE_KEY`, `ETHEREUM_RPC_URL` and `BITCOIN_RPC_URL` come from the secret `oracle-lambda-secrets-v3-<env>`, named for the Lambda the service replaced.
+`deploy-keeper.yml` builds `ghcr.io/hashpower-io/hashprice-oracle-keeper` and deploys it with the env from `config/<env>.env`. `PRIVATE_KEY`, `ETHEREUM_RPC_URL` and `BITCOIN_RPC_URL` come from the secret `oracle-lambda-secrets-v3-<env>`, named for the Lambda the service replaced.
 
 ## Setup
 
