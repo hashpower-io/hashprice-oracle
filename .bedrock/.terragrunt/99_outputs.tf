@@ -3,7 +3,7 @@
 ################################################################################
 output "github_actions_role_arn" {
   description = "ARN of the IAM role for GitHub Actions (used by all services)"
-  value       = (var.core_resources.create) ? "echo ${aws_iam_role.github_actions_hashprice_oracle[0].arn} | gh secret set AWS_ROLE_ARN_${upper(substr(var.account_shortname, 8, 3))} -R Lumerin-protocol/hashprice-oracle" : null
+  value       = (var.core_resources.create) ? "echo ${aws_iam_role.github_actions_hashprice_oracle[0].arn} | gh secret set AWS_ROLE_ARN_${upper(substr(var.account_shortname, 8, 3))} -R hashpower-io/hashprice-oracle" : null
 }
 
 
