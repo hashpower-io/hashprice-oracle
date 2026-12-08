@@ -12,22 +12,14 @@ locals {
   hpdx_mcp_ns     = "HashpowerMcp/${local.env_short}"
 
   hpdx_mm_cluster     = "ecs-derivatives-marketplace-${local.env_short}"
-  hpdx_mm_service     = "svc-col-mar-futures-mm-${local.env_short}"
   hpdx_keeper_service = "svc-col-mar-keeper-${local.env_short}"
   hpdx_mcp_cluster    = "ecs-hashpower-mcp-${local.env_short}"
   hpdx_mcp_service    = "svc-hashpower-mcp-${local.env_short}"
 
-  hpdx_futures_lb = try(data.aws_lb.hpdx_futures_mm[0].arn_suffix, "")
-  hpdx_keeper_lb  = try(data.aws_lb.hpdx_keeper[0].arn_suffix, "")
-  hpdx_mcp_lb     = try(data.aws_lb.hpdx_mcp[0].arn_suffix, "")
-  hpdx_futures_tg = try(data.aws_lb_target_group.hpdx_futures_mm[0].arn_suffix, "")
-  hpdx_keeper_tg  = try(data.aws_lb_target_group.hpdx_keeper[0].arn_suffix, "")
-  hpdx_mcp_tg     = try(data.aws_lb_target_group.hpdx_mcp[0].arn_suffix, "")
-}
-
-data "aws_lb" "hpdx_futures_mm" {
-  count = local.hpdx_on ? 1 : 0
-  name  = "alb-col-mar-futures-mm-${local.env_short}"
+  hpdx_keeper_lb = try(data.aws_lb.hpdx_keeper[0].arn_suffix, "")
+  hpdx_mcp_lb    = try(data.aws_lb.hpdx_mcp[0].arn_suffix, "")
+  hpdx_keeper_tg = try(data.aws_lb_target_group.hpdx_keeper[0].arn_suffix, "")
+  hpdx_mcp_tg    = try(data.aws_lb_target_group.hpdx_mcp[0].arn_suffix, "")
 }
 
 data "aws_lb" "hpdx_keeper" {
@@ -38,11 +30,6 @@ data "aws_lb" "hpdx_keeper" {
 data "aws_lb" "hpdx_mcp" {
   count = local.hpdx_on ? 1 : 0
   name  = "alb-hashpower-mcp-ext-${local.env_short}"
-}
-
-data "aws_lb_target_group" "hpdx_futures_mm" {
-  count = local.hpdx_on ? 1 : 0
-  name  = "tg-col-mar-futures-mm-${local.env_short}"
 }
 
 data "aws_lb_target_group" "hpdx_keeper" {
@@ -71,7 +58,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
         width  = 24
         height = 3
         properties = {
-          markdown = "# HPDX ${upper(local.env_short)}\nGas wallets, oracle, futures and perps indexers, index drift, futures market maker, vault, hashpower.io, the exchange, and the MCP. Seller, validator, spot, and the retired Arbitrum query metrics are not on this board."
+          markdown = "# HPDX ${upper(local.env_short)}\nGas wallets, oracle, futures and perps indexers, index drift, vault, hashpower.io, the exchange, and the MCP. Seller, validator, spot, and the retired Arbitrum query metrics are not on this board."
         }
       },
       {
@@ -90,14 +77,12 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
             ["wallet-monitor", "eth_balance", "WalletName", "MarketMaker", { label = "Maker ETH", stat = "Average", color = "#1f77b4" }],
             ["wallet-monitor", "eth_balance", "WalletName", "OracleUpdater", { label = "Updater ETH", stat = "Average", color = "#17becf" }],
             [local.monitoring_namespace, "oracle_relay_ticks", { label = "Oracle ticks", stat = "Sum", color = "#2ca02c" }],
-            ["ColMarFuturesMM", "TickCount", { label = "MM ticks", stat = "Sum", color = "#98df8a" }],
             [local.hpdx_futures_ns, "subgraph_entity_present", "Subgraph", "futures", "Environment", local.env_short, { label = "Futures book", stat = "Minimum" }],
             [local.hpdx_perps_ns, "subgraph_entity_present", "Subgraph", "perps", "Environment", local.env_short, { label = "Perps book", stat = "Minimum" }],
             [local.hpdx_site_ns, "site_up", "Environment", local.env_short, { label = "hashpower.io", stat = "Minimum" }],
             [local.hpdx_mcp_ns, "health_up", "Environment", local.env_short, { label = "MCP", stat = "Minimum" }],
             ["ColMarVault", "Halted", { label = "Vault halted", stat = "Maximum", color = "#d62728" }],
             ["ColMarVault", "UncoveredLoss", { label = "Uncovered loss", stat = "Maximum", color = "#ff7f0e" }],
-            ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_mm_service, { label = "MM tasks", stat = "Minimum" }],
             ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_keeper_service, { label = "Keeper tasks", stat = "Minimum" }],
             ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", "ecs-hashprice-oracle-${local.env_short}", "ServiceName", local.oracle_relay.svc_name, { label = "Relay tasks", stat = "Minimum" }],
             ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", local.hpdx_mcp_cluster, "ServiceName", local.hpdx_mcp_service, { label = "MCP tasks", stat = "Minimum" }],
@@ -264,68 +249,6 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
         width  = 12
         height = 6
         properties = {
-          title  = "Futures market maker"
-          view   = "timeSeries"
-          region = var.default_region
-          period = var.monitoring.dashboard_period
-          stat   = "Sum"
-          yAxis  = { left = { min = 0, label = "Count / 5 min" } }
-          metrics = [
-            ["ColMarFuturesMM", "TickCount", { label = "Ticks", color = "#2ca02c" }],
-            ["ColMarFuturesMM", "ErrorCount", { label = "Errors", color = "#d62728" }],
-            ["ColMarFuturesMM", "WarnCount", { label = "Warnings", color = "#ff7f0e" }],
-          ]
-        }
-      },
-      {
-        type   = "metric"
-        x      = 12
-        y      = 31
-        width  = 12
-        height = 6
-        properties = {
-          title  = "Futures market maker CPU and memory"
-          view   = "timeSeries"
-          region = var.default_region
-          period = var.monitoring.dashboard_period
-          yAxis  = { left = { min = 0, max = 100, label = "%" } }
-          metrics = [
-            [{ expression = "(m1/m2)*100", label = "CPU %", id = "cpu", color = "#9467bd" }],
-            ["ECS/ContainerInsights", "CpuUtilized", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_mm_service, { id = "m1", visible = false }],
-            ["ECS/ContainerInsights", "CpuReserved", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_mm_service, { id = "m2", visible = false }],
-            [{ expression = "(m3/m4)*100", label = "Memory %", id = "mem", color = "#98df8a" }],
-            ["ECS/ContainerInsights", "MemoryUtilized", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_mm_service, { id = "m3", visible = false }],
-            ["ECS/ContainerInsights", "MemoryReserved", "ClusterName", local.hpdx_mm_cluster, "ServiceName", local.hpdx_mm_service, { id = "m4", visible = false }],
-          ]
-        }
-      },
-      {
-        type   = "metric"
-        x      = 0
-        y      = 37
-        width  = 12
-        height = 6
-        properties = {
-          title  = "Futures market maker load balancer"
-          view   = "timeSeries"
-          region = var.default_region
-          period = var.monitoring.dashboard_period
-          yAxis  = { left = { min = 0, label = "Count" } }
-          metrics = [
-            ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", local.hpdx_futures_lb, { label = "Requests", stat = "Sum", color = "#1f77b4" }],
-            ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "LoadBalancer", local.hpdx_futures_lb, { label = "Target 5xx", stat = "Sum", color = "#d62728" }],
-            ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", local.hpdx_futures_lb, { label = "ELB 5xx", stat = "Sum", color = "#ff7f0e" }],
-            ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", local.hpdx_futures_tg, "LoadBalancer", local.hpdx_futures_lb, { label = "Healthy hosts", stat = "Minimum", color = "#2ca02c" }],
-          ]
-        }
-      },
-      {
-        type   = "metric"
-        x      = 12
-        y      = 37
-        width  = 12
-        height = 6
-        properties = {
           title  = "Keeper CPU and memory"
           view   = "timeSeries"
           region = var.default_region
@@ -344,7 +267,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 0
-        y      = 43
+        y      = 37
         width  = 12
         height = 6
         properties = {
@@ -366,7 +289,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 12
-        y      = 43
+        y      = 37
         width  = 12
         height = 6
         properties = {
@@ -386,8 +309,8 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       },
       {
         type   = "metric"
-        x      = 0
-        y      = 49
+        x      = 12
+        y      = 31
         width  = 12
         height = 6
         properties = {
@@ -405,9 +328,9 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       },
       {
         type   = "metric"
-        x      = 12
-        y      = 49
-        width  = 12
+        x      = 0
+        y      = 43
+        width  = 24
         height = 6
         properties = {
           title  = "Site and MCP probes"
@@ -427,7 +350,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 0
-        y      = 55
+        y      = 49
         width  = 12
         height = 6
         properties = {
@@ -445,7 +368,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 12
-        y      = 55
+        y      = 49
         width  = 12
         height = 6
         properties = {
@@ -465,7 +388,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 0
-        y      = 61
+        y      = 55
         width  = 12
         height = 6
         properties = {
@@ -487,7 +410,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 12
-        y      = 61
+        y      = 55
         width  = 12
         height = 6
         properties = {
@@ -506,7 +429,7 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
       {
         type   = "metric"
         x      = 0
-        y      = 67
+        y      = 61
         width  = 24
         height = 6
         properties = {

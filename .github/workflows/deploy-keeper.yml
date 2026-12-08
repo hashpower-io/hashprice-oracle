@@ -1,6 +1,6 @@
 name: Deploy hashprice keeper
 
-# Deploys image ghcr.io/lumerin-protocol/hashprice-oracle-keeper to ECS service
+# Deploys image ghcr.io/hashpower-io/hashprice-oracle-keeper to ECS service
 # svc-oracle-relay-<env> (.bedrock/.terragrunt/06_oracle_relay_svc.tf). Its
 # container env is every key in config/<env>.env plus KEEPER_VERSION;
 # PRIVATE_KEY and the RPC URLs come from Secrets Manager via the task definition
@@ -42,7 +42,7 @@ permissions:
 
 env:
   GHCR_REGISTRY: ghcr.io
-  GHCR_IMAGE: ghcr.io/lumerin-protocol/hashprice-oracle-keeper
+  GHCR_IMAGE: ghcr.io/hashpower-io/hashprice-oracle-keeper
 
 jobs:
   config-scope:
@@ -52,7 +52,7 @@ jobs:
       run: ${{ steps.gate.outputs.run }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Skip the other environment's config
@@ -101,7 +101,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -144,12 +144,12 @@ jobs:
           esac
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: keeper/package.json
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "pnpm"
@@ -221,12 +221,12 @@ jobs:
     steps:
       # Needed for config/<env>.env, which supplies the container environment.
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ needs.build.outputs.environment == 'dev' && secrets.AWS_ROLE_ARN_DEV || secrets.AWS_ROLE_ARN_LMN }}
           aws-region: ${{ needs.build.outputs.aws_region }}
@@ -331,7 +331,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -386,7 +386,7 @@ jobs:
 
     steps:
       - name: Checkout (for composite action)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
 

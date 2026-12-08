@@ -131,7 +131,7 @@ default_tags = {
   CostCenter      = null
   Compliance      = null
   Classification  = null
-  Repository      = "https://github.com/Lumerin-protocol/futures-marketplace.git//.bedrock/04-lmn"
+  Repository      = "https://github.com/hashpower-io/hashprice-oracle.git//.bedrock/04-lmn"
   ManagedBy       = "Terraform"
 }
 

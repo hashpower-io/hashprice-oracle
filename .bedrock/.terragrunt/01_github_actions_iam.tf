@@ -25,7 +25,21 @@ data "aws_iam_openid_connect_provider" "github" {
 # Local Variables for GitHub Actions CI/CD
 ################################################################################
 locals {
-  github_org_repo = "Lumerin-protocol/hashprice-oracle"
+  # Name-only form (older repos). Transferred repos default to immutable
+  # subjects (`org@id/repo@id`) — see github_org_repo_oidc. Trust both so
+  # toggling GitHub's "use_immutable_subject" does not break
+  # AssumeRoleWithWebIdentity.
+  github_org_repo = "hashpower-io/hashprice-oracle"
+
+  # From GET /repos/hashpower-io/hashprice-oracle/actions/oidc/customization/sub
+  #   use_immutable_subject=true
+  #   sub_claim_prefix=repo:hashpower-io@360758335/hashprice-oracle@1133649746
+  github_org_repo_oidc = "hashpower-io@360758335/hashprice-oracle@1133649746"
+
+  github_org_repo_trust = [
+    local.github_org_repo_oidc,
+    local.github_org_repo,
+  ]
 
   # Branch-scoped OIDC subjects — used when the workflow runs WITHOUT an
   # `environment:` declaration (e.g. cicd/** branches, ad-hoc pushes).
@@ -70,10 +84,12 @@ resource "aws_iam_role" "github_actions_hashprice_oracle" {
             # subs are required for the workflow's `environment:` declaration
             # to resolve per-env GH vars/secrets (e.g. env-scoped PRIVATE_KEY).
             # Filters are auto-derived from var.account_lifecycle.
-            "token.actions.githubusercontent.com:sub" = concat(
-              [for f in local.github_branch_filter : "repo:${local.github_org_repo}:${f}"],
-              [for f in local.github_environment_filter : "repo:${local.github_org_repo}:${f}"],
-            )
+            "token.actions.githubusercontent.com:sub" = flatten([
+              for repo in local.github_org_repo_trust : concat(
+                [for f in local.github_branch_filter : "repo:${repo}:${f}"],
+                [for f in local.github_environment_filter : "repo:${repo}:${f}"],
+              )
+            ])
           }
         }
       }

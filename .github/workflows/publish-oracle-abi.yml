@@ -59,15 +59,15 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: oracle-abi/package.json
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
@@ -121,9 +121,9 @@ jobs:
           curl -sf -X POST \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Lumerin-protocol/hashpower-io/dispatches \
+            https://api.github.com/repos/hashpower-io/hashpower-io/dispatches \
             -d "{\"event_type\":\"abi-published\",\"client_payload\":{\"package\":\"@hashpower/oracle-abi\",\"version\":\"${{ steps.bump.outputs.version }}\",\"source_ref\":\"${{ github.ref_name }}\"}}"
-          echo "Dispatched abi-published to Lumerin-protocol/hashpower-io"
+          echo "Dispatched abi-published to hashpower-io/hashpower-io"
 
       - name: Trigger hashpower-mcp ABI bump PR
         if: steps.bump.outputs.level != 'none'
@@ -138,9 +138,9 @@ jobs:
           curl -sf -X POST \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Lumerin-protocol/hashpower-mcp/dispatches \
+            https://api.github.com/repos/hashpower-io/hashpower-mcp/dispatches \
             -d "{\"event_type\":\"abi-published\",\"client_payload\":{\"package\":\"@hashpower/oracle-abi\",\"version\":\"${{ steps.bump.outputs.version }}\",\"source_ref\":\"${{ github.ref_name }}\"}}"
-          echo "Dispatched abi-published to Lumerin-protocol/hashpower-mcp"
+          echo "Dispatched abi-published to hashpower-io/hashpower-mcp"
 
       - name: Summary
         if: steps.bump.outputs.level != 'none'
