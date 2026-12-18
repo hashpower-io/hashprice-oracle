@@ -48,9 +48,9 @@ Bitcoin requires each block's `nTime` to be **strictly greater than** the median
 
 **Why we skip re-implementing MTP on-chain**
 
-1. **Gas vs marginal gain** — A faithful MTP check needs the timestamps of heights `h-1 … h-11`, each loaded from storage and checked for **height correctness** (otherwise a ring-buffer slot could hold a stale block from 32+ heights ago). That is on the order of **11 SLOADs per header** (~23,100 gas cold) plus arithmetic, on **every** submission. For this oracle, that is a large recurring cost for a rule that mainly reinforces ordering of **past** times relative to recent history.
+1. **Gas vs marginal gain** — A faithful MTP check needs the timestamps of heights `h-1 … h-11`, each loaded from storage and checked for **height correctness** (otherwise a ring-buffer slot could hold a stale block from 64+ heights ago). That is on the order of **11 SLOADs per header** (~23,100 gas cold) plus arithmetic, on **every** submission. For this oracle, that is a large recurring cost for a rule that mainly reinforces ordering of **past** times relative to recent history.
 
-2. **Different trust boundary** — Bitcoin nodes enforce MTP against the **longest valid chain they track**. This contract only sees **what relayers submit**. We already bind headers with **PoW**, **chain linkage**, **retarget math** at 2016 boundaries, and the **2-hour future cap**. MTP would not add a comparable guarantee unless we also stored a much longer, fully ordered history (beyond the 32-block ring buffer's intent).
+2. **Different trust boundary** — Bitcoin nodes enforce MTP against the **longest valid chain they track**. This contract only sees **what relayers submit**. We already bind headers with **PoW**, **chain linkage**, **retarget math** at 2016 boundaries, and the **2-hour future cap**. MTP would not add a comparable guarantee unless we also stored a much longer, fully ordered history (beyond the 64-block ring buffer's intent).
 
 3. **What we still protect** — **Retarget verification** uses the epoch's first and last block timestamps from **stored** entries; bogus timestamps that would break Bitcoin's difficulty rules still fail `_verifyRetarget` when they disagree with `nBits`. The **future cap** mirrors Bitcoin's "not too far in the future" rule (using `block.timestamp` instead of network-adjusted time). We **do not** replicate MTP's **lower bound** on `nTime`; that is an explicit trade-off to keep steady-state gas low.
 
@@ -60,7 +60,7 @@ Bitcoin requires each block's `nTime` to be **strictly greater than** the median
 
 ### 7. Duplicate block rejection — ~2,100 gas — EXCLUDED
 
-The contract uses a 32-slot ring buffer where old entries are naturally overwritten rather than tracking seen hashes in a mapping.
+The contract uses a 64-slot ring buffer where old entries are naturally overwritten rather than tracking seen hashes in a mapping.
 
 **Excluded because:**
 

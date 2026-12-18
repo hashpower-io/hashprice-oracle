@@ -2,12 +2,12 @@
 
 ABIs and deployment addresses for the Hashpower hashprice oracle contracts on Base.
 
-Both oracles implement Chainlink's `AggregatorV3Interface` — read the live price with `latestRoundData()`:
+Both oracles expose `latestRoundData()` in Chainlink's `AggregatorV3Interface` shape. `getRoundData()` is not implemented:
 
 | Contract | `answer` meaning | Decimals |
 | --- | --- | --- |
-| `HashpriceUSD` | 100 TH/s/day in USD | 8 |
-| `HashpriceBTC` | 100 TH/s/day in satoshis | 8 |
+| `HashpriceUSD` | 1 PH/s/day in USD | 8 |
+| `HashpriceBTC` | 1 PH/s/day in BTC | 16 |
 
 ## Usage
 
