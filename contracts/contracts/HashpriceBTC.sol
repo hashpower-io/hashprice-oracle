@@ -177,7 +177,7 @@ contract HashpriceBTC is AggregatorV3Interface {
     ///      correction. Every event in a batch shares the transaction's `block.timestamp`, and
     ///      therefore the same `updatedAt`.
     /// @param confirmedHeight Bitcoin block height the hashprice is derived from
-    /// @param hashprice       Price of 1 PH/s per day in satoshis (8 decimals = BTC)
+    /// @param hashprice       Price of 1 PH/s per day in BTC (16 decimals)
     /// @param avgFees         144-block SMA of transaction fees in satoshis
     event HashpriceUpdated(uint32 indexed confirmedHeight, int256 hashprice, uint256 avgFees);
 
@@ -447,10 +447,10 @@ contract HashpriceBTC is AggregatorV3Interface {
         revert NotImplemented();
     }
 
-    /// @notice Returns the latest hashprice of 1 PH/s per day in satoshis
+    /// @notice Returns the latest hashprice of 1 PH/s per day in BTC
     /// @dev Reads the single-slot cache written by every block submission — one SLOAD.
     /// @return roundId Confirmed Bitcoin block height
-    /// @return answer Hashprice in satoshis (8 decimals = BTC)
+    /// @return answer Hashprice in BTC (16 decimals)
     /// @return startedAt Bitcoin block timestamp at confirmed height
     /// @return updatedAt EVM block.timestamp when tip was last submitted
     /// @return answeredInRound Same as roundId

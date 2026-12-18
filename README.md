@@ -6,9 +6,19 @@ Trustless on-chain Bitcoin hashprice oracle powered by Bitcoin SPV (Simplified P
 
 This repository contains:
 
-- **Smart Contracts** (`/contracts`) — `HashpriceBTC` (BTC-denominated hashprice via SPV) and `HashpriceUSD` (USD-denominated, combines `HashpriceBTC` with a Chainlink BTC/USD feed). Both implement `AggregatorV3Interface`.
+- **Smart Contracts** (`/contracts`) — `HashpriceBTC` (BTC-denominated hashprice via SPV) and `HashpriceUSD` (USD-denominated, combines `HashpriceBTC` with a Chainlink BTC/USD feed). Both expose `latestRoundData()` in the `AggregatorV3Interface` shape. `getRoundData()` is not implemented.
 - **Keeper** (`/keeper`) — Automated bot that relays Bitcoin block headers and coinbase merkle proofs to the on-chain oracle, keeping the hashprice feed current.
 - **Subgraph Indexer** (`/indexer`) — A Graph Protocol subgraph that indexes oracle updates and provides historical hashprice data with hourly/daily aggregations.
+
+## Deployments (Base)
+
+| Contract | Address |
+| --- | --- |
+| `HashpriceBTC` | [`0xce4140ec552397dc33461bc9404f5dfc28e42251`](https://basescan.org/address/0xce4140ec552397dc33461bc9404f5dfc28e42251) |
+| `HashpriceUSD` | [`0xe557558a39fb0d81eac683ef5884fb9847ab9584`](https://basescan.org/address/0xe557558a39fb0d81eac683ef5884fb9847ab9584) |
+| Chainlink BTC/USD | [`0x64c911996D3c6aC71f9b455B1E8E7266BcbD848F`](https://basescan.org/address/0x64c911996D3c6aC71f9b455B1E8E7266BcbD848F) |
+
+Testnet addresses are in [`oracle-abi/deployments.json`](oracle-abi/deployments.json).
 
 ## Architecture
 
@@ -52,9 +62,9 @@ Luxor computes its index from a full Bitcoin node and averages the 144-block fee
 Key properties:
 
 - **Permissionless** — any address can submit headers and proofs; no owner, no admin key
-- **Trustless** — the contract rejects any submission that fails PoW or merkle verification; a malicious keeper cannot corrupt the feed
-- **Reorg-aware** — `submitBlocks()` handles chain reorganizations by accepting a new chain of headers that replaces the current tip
-- **Chainlink-compatible** — implements `AggregatorV3Interface`; output is 1 PH/s per day priced in BTC (16 decimals)
+- **Trustless** — the contract rejects any submission that fails PoW or merkle verification; a relayer can delay updates but cannot invent a block. Fee manipulation is bounded by the fee cap above
+- **Reorg-aware** — `submitBlocks()` handles chain reorganizations by accepting a heavier chain of headers that replaces the current tip, up to `BLOCK_BUFFER_SIZE` (64) blocks
+- **Chainlink-compatible** — `latestRoundData()` returns 1 PH/s per day priced in BTC (16 decimals). `getRoundData()` reverts with `NotImplemented`; history is in events and the subgraph
 
 **Why SPV?** SPV verification requires only 80-byte block headers and a merkle path — no full node, no trusted oracle, no multisig. The same primitive underpins Bitcoin light clients and cross-chain bridges like BTC Relay.
 
@@ -68,9 +78,9 @@ For a detailed breakdown of every validation check — what is included, what is
 hashprice (USD) = hashprice (BTC)  ×  BTC/USD price
 ```
 
-It accepts any `AggregatorV3Interface`-compatible BTC/USD feed at deploy time (e.g. Chainlink on mainnet, a custom feed on other networks), making it chain-agnostic. Staleness semantics are conservative: `updatedAt` reflects the older of the two upstream feeds, so consumers checking staleness always see the bottleneck.
+It accepts any `AggregatorV3Interface`-compatible BTC/USD feed at deploy time (Chainlink BTC/USD on Base in production), making it chain-agnostic. Staleness semantics are conservative: `updatedAt` reflects the older of the two upstream feeds, so consumers checking staleness always see the bottleneck.
 
-Both contracts implement `AggregatorV3Interface`, so they are drop-in compatible with any protocol that reads Chainlink price feeds.
+Both contracts expose `latestRoundData()`, so a protocol that reads the latest Chainlink price can read these feeds the same way. `getRoundData()` reverts with `NotImplemented` on both.
 
 ### HashpriceGlideUSD
 
