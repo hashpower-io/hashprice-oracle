@@ -16,7 +16,7 @@ This is the oracle's strongest guarantee. A valid PoW proves that an enormous am
 
 ### 2. Chain continuity — ~2,100 gas — INCLUDED
 
-Each block's `prevBlockHash` must reference the oracle's current chain tip. This prevents submitting disconnected or orphan blocks.
+Each submitted header's `prevBlockHash` must match the block it extends. `submitBlock()` extends the current tip. `submitBlocks()` can extend from an ancestor still in the 64-block buffer, which is how reorgs and catch-up batches are applied. This prevents submitting a disconnected or orphan block as the new tip unless it forms a heavier chain from a known ancestor.
 
 Without this check, an attacker could submit any valid-PoW block from any point in Bitcoin's history and the oracle would accept it, corrupting the chain state.
 
@@ -24,13 +24,13 @@ Without this check, an attacker could submit any valid-PoW block from any point 
 
 At every 2016-block boundary, the oracle verifies the new difficulty target matches the expected value given the previous epoch's elapsed time. The elapsed timespan is clamped to [1/4, 4x] of the expected 2-week window, matching Bitcoin's rule.
 
-A 0.1% tolerance (`expectedTarget / 1000`) is applied to the expected target to absorb integer rounding that occurs when Bitcoin nodes truncate the target to the `nBits` compact encoding. Submissions outside that tolerance revert with `InvalidRetarget`.
+A 0.1% tolerance (`expectedTarget / 1000`) is applied to the expected target to absorb integer rounding that occurs when Bitcoin nodes truncate the target to the `nBits` compact encoding. That truncation is at most about 0.003%; the band is deliberately loose so an honest retarget is never rejected. The slack lets a block up to 0.1% harder than Bitcoin allows win its height until the honest chain is one block longer. Submissions outside the tolerance revert with `InvalidRetarget`.
 
 Only triggers once per ~2016 blocks, so amortized cost is negligible. Prevents an attacker from submitting a fork with artificially low difficulty (which would make PoW cheap to fabricate).
 
 ### 4. Coinbase Merkle proof — ~1,000–3,000 gas — INCLUDED
 
-The coinbase transaction hash is walked up through the Merkle tree and compared against the header's `merkleRoot`. This proves the coinbase transaction is actually part of the block.
+The submitted bytes must be a non-witness coinbase: one input, and a null prevout. The transaction hash is then walked up the Merkle tree as the leftmost leaf and compared against the header's `merkleRoot`. This proves that coinbase is the first transaction in the block.
 
 The oracle extracts fee data from the coinbase. Without this proof, an attacker could submit any arbitrary transaction data alongside a valid header and inflate or deflate the reported fees.
 
@@ -38,7 +38,7 @@ Fees are computed as `totalCoinbaseOutput - blockSubsidy`. A miner can technical
 
 ### 5. Future timestamp cap — ~3 gas — INCLUDED
 
-Block timestamps cannot exceed the current EVM block time by more than 2 hours (`MAX_FUTURE_BLOCK_TIME` in `HashpriceBTC.sol`, matching Bitcoin's forward-looking limit).
+Block timestamps cannot exceed the current EVM block time by more than 2 hours (`MAX_FUTURE_BLOCK_TIME` in `BTCUtils.sol`, matching Bitcoin's forward-looking limit).
 
 Nearly free (a single comparison, no storage). Prevents submitting blocks with timestamps far in the future, which could manipulate the difficulty retarget timespan calculation.
 
@@ -64,7 +64,7 @@ The contract uses a 64-slot ring buffer where old entries are naturally overwrit
 
 **Excluded because:**
 
-- Submitting the same block twice would fail the chain continuity check (`prevHash != chainTip`) unless the oracle is at the exact same height — in which case overwriting the ring buffer slot with identical data is harmless.
+- After a block is accepted, resubmitting it with `submitBlock()` fails chain continuity, because the tip has moved. `submitBlocks()` skips a replayed canonical prefix and does not re-verify those headers.
 - Saves one cold SLOAD per block.
 
 ### 8. Cumulative work tracking — ~5,000 gas — EXCLUDED
@@ -105,3 +105,5 @@ Not checked.
 | 6   | Median Time Past        | ~23,100        | **Excluded** | Low — costly; ring-buffer awkward; PoW + retarget + future cap suffice for intended relay model |
 | 7   | Duplicate rejection     | ~2,100         | **Excluded** | Low — covered by chain continuity       |
 | 8   | Cumulative work storage | ~5,000         | **Excluded** | Low — computed on demand during reorgs  |
+| 9   | Full transaction validation | N/A        | **Excluded** | Fees come from the coinbase; invalid or self-paid fees are bounded by the fee cap |
+| 10  | Block size / weight     | N/A            | **Excluded** | Only the header and coinbase are read   |
