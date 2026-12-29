@@ -49,4 +49,4 @@ amortise the 21,000 intrinsic fee and the single hashprice cache write across mo
 
 | Value |
 |-------|
-| 4547355170565 sats / 45473.55170565 BTC per 1 PH/s/day |
+| 4547355170565 (16 decimals) / 0.0004547355170565 BTC per 1 PH/s/day |

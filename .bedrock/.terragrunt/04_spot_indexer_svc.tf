@@ -1,12 +1,12 @@
 locals {
   spot_indexer = {
-    sgs = ["outb-all", "webu-all", "webs-all", "weba-all"]
-    svc_name = "spot-indexer"
+    sgs           = ["outb-all", "webu-all", "webs-all", "weba-all"]
+    svc_name      = "spot-indexer"
     friendly_name = "spotidx"
-    alb_name = "spotidx." #needs to inlude trailing "." for non prods
-    cnt_name = "spot-indexer"
-    ghcr_repo = "ghcr.io/lumerin-protocol/proxy-indexer"
-    cnt_port = 8081
+    alb_name      = "spotidx." #needs to inlude trailing "." for non prods
+    cnt_name      = "spot-indexer"
+    ghcr_repo     = "ghcr.io/lumerin-protocol/proxy-indexer"
+    cnt_port      = 8081
   }
 }
 
@@ -81,7 +81,7 @@ resource "aws_ecs_task_definition" "spot_indexer" {
   execution_role_arn       = "arn:aws:iam::${var.account_number}:role/system/bedrock-foundation-role"
   container_definitions = jsonencode([
     {
-      name        = "${local.spot_indexer.cnt_name}-container"
+      name = "${local.spot_indexer.cnt_name}-container"
       # Use auto-lookup tag if idx_imagetag is "auto", otherwise use pinned version
       image       = "${local.spot_indexer.ghcr_repo}:${var.spot_indexer.ghcr_imagetag}"
       cpu         = 0
@@ -111,12 +111,12 @@ resource "aws_ecs_task_definition" "spot_indexer" {
       ]
       secrets = [
         {
-          name  = "ADMIN_API_KEY"
-          valueFrom = "${aws_secretsmanager_secret.spot_indexer.arn}:ADMIN_API_KEY::"
+          name      = "ADMIN_API_KEY"
+          valueFrom = "${aws_secretsmanager_secret.spot_indexer[0].arn}:ADMIN_API_KEY::"
         },
         {
-          name  = "ETH_NODE_URL"
-          valueFrom = "${aws_secretsmanager_secret.spot_indexer.arn}:ETH_NODE_URL::"
+          name      = "ETH_NODE_URL"
+          valueFrom = "${aws_secretsmanager_secret.spot_indexer[0].arn}:ETH_NODE_URL::"
         }
       ]
       logConfiguration = {
@@ -154,7 +154,7 @@ resource "aws_alb" "spot_indexer_ext" {
   load_balancer_type         = "application"
   security_groups            = [for s in data.aws_security_group.alb_spot_indexer : s.id]
   subnets                    = [for e in data.aws_subnet.edge_use1_1 : e.id]
-  enable_deletion_protection = var.spot_indexer.protect ? false : true
+  enable_deletion_protection = var.spot_indexer.protect
   # access_logs {
   #   bucket  = module.devops_s3_bucket.bucket_name
   #   prefix  = "alb"
@@ -172,7 +172,7 @@ resource "aws_alb" "spot_indexer_ext" {
 
 # ALB Internal Target group  (HTTP/80, IP, RoundRobin 
 resource "aws_alb_target_group" "spot_indexer_ext" {
-  count                         = (var.ecs_cluster.create && var.spot_indexer.create)  ? 1 : 0
+  count                         = (var.ecs_cluster.create && var.spot_indexer.create) ? 1 : 0
   provider                      = aws.use1
   name                          = "tg-${local.spot_indexer.svc_name}-${local.spot_indexer.cnt_port}-${substr(var.account_shortname, 8, 3)}"
   port                          = local.spot_indexer.cnt_port

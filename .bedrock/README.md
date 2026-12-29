@@ -4,7 +4,7 @@ Terraform/Terragrunt infrastructure for deploying Lumerin Hashprice Oracle and I
 
 ## Overview
 
-This `.bedrock` directory contains the infrastructure code for the Lumerin Oracle and Indexer platform. The infrastructure is co-located with the application code in the [hashprice-oracle](https://github.com/lumerin-protocol/hashprice-oracle) repository.
+This `.bedrock` directory contains the infrastructure code for the Lumerin Oracle and Indexer platform. The infrastructure is co-located with the application code in the [hashprice-oracle](https://github.com/hashpower-io/hashprice-oracle) repository.
 
 This provides:
 - Infrastructure as Code alongside application code and CI/CD pipeline in a single repository
@@ -15,7 +15,7 @@ This provides:
 
 The deployment architecture consists of:
 
-- **Source Code & Infrastructure**: GitHub repository (`lumerin-protocol/hashprice-oracle`)
+- **Source Code & Infrastructure**: GitHub repository (`hashpower-io/hashprice-oracle`)
 - **Container Registry**: GitHub Container Registry (GHCR)
 - **Infrastructure**: Terraform/Terragrunt (this `.bedrock/` directory)
 - **Deployment**: GitHub Actions with AWS OIDC authentication
@@ -113,7 +113,7 @@ Graph Node: Index from Chain
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/lumerin-protocol/hashprice-oracle.git
+   git clone https://github.com/hashpower-io/hashprice-oracle.git
    cd hashprice-oracle/.bedrock
    ```
 
@@ -560,7 +560,7 @@ terragrunt destroy
 ## Support
 
 For issues related to:
-- **Infrastructure or Application Code**: Create issue in [hashprice-oracle](https://github.com/lumerin-protocol/hashprice-oracle)
+- **Infrastructure or Application Code**: Create issue in [hashprice-oracle](https://github.com/hashpower-io/hashprice-oracle)
 - **Deployment Issues**: Check GitHub Actions logs and ECS service events
 
 ## Contributing
