@@ -20,7 +20,7 @@ resource "aws_iam_policy" "hpo_secret_access" {
           "secretsmanager:DescribeSecret"
         ]
         Resource = compact([
-          var.spot_indexer.create ? aws_secretsmanager_secret.spot_indexer.arn : "",
+          try(aws_secretsmanager_secret.spot_indexer[0].arn, ""),
           var.oracle_relay.create ? aws_secretsmanager_secret.oracle_lambda.arn : "",
         ])
       }
@@ -49,6 +49,7 @@ resource "aws_iam_role_policy_attachment" "hpo_secret_access" {
 # SPOT INDEXER SECRETS
 ################################################################################
 resource "aws_secretsmanager_secret" "spot_indexer" {
+  count       = var.spot_indexer.create ? 1 : 0
   name        = "spot-indexer-secrets-v3-${substr(var.account_shortname, 8, 3)}"
   description = "Spot Indexer Service Secrets"
   tags = merge(var.default_tags, var.foundation_tags, {
@@ -61,7 +62,7 @@ resource "aws_secretsmanager_secret_version" "spot_indexer" {
   # lifecycle {
   #   ignore_changes = [secret_string]
   # }
-  secret_id = aws_secretsmanager_secret.spot_indexer.id
+  secret_id = aws_secretsmanager_secret.spot_indexer[0].id
   secret_string = jsonencode({
     ADMIN_API_KEY = var.admin_api_key
     ETH_NODE_URL  = var.spot_eth_rpc_url
