@@ -74,8 +74,8 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
           period    = 900
           sparkline = true
           metrics = [
-            ["wallet-monitor", "eth_balance", "WalletName", "MarketMaker", { label = "Maker ETH", stat = "Average", color = "#1f77b4" }],
-            ["wallet-monitor", "eth_balance", "WalletName", "OracleUpdater", { label = "Updater ETH", stat = "Average", color = "#17becf" }],
+            ["ColMarVault", "MmEthBalance", { label = "Maker ETH", stat = "Minimum", color = "#1f77b4" }],
+            ["ColMarVault", "OracleUpdaterEthBalance", { label = "Updater ETH", stat = "Minimum", color = "#17becf" }],
             [local.monitoring_namespace, "oracle_relay_ticks", { label = "Oracle ticks", stat = "Sum", color = "#2ca02c" }],
             [local.hpdx_futures_ns, "subgraph_entity_present", "Subgraph", "futures", "Environment", local.env_short, { label = "Futures book", stat = "Minimum" }],
             [local.hpdx_perps_ns, "subgraph_entity_present", "Subgraph", "perps", "Environment", local.env_short, { label = "Perps book", stat = "Minimum" }],
@@ -103,8 +103,8 @@ resource "aws_cloudwatch_dashboard" "hpdx" {
           stat   = "Average"
           yAxis  = { left = { min = 0, label = "ETH" } }
           metrics = [
-            ["wallet-monitor", "eth_balance", "WalletName", "MarketMaker", { label = "Market maker", color = "#1f77b4" }],
-            ["wallet-monitor", "eth_balance", "WalletName", "OracleUpdater", { label = "Oracle updater", color = "#17becf" }],
+            ["ColMarVault", "MmEthBalance", { label = "Market maker", color = "#1f77b4" }],
+            ["ColMarVault", "OracleUpdaterEthBalance", { label = "Oracle updater", color = "#17becf" }],
           ]
         }
       },
