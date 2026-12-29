@@ -48,10 +48,10 @@ data "aws_iam_policy_document" "hashprice_oracle_cloudwatch_log_stream" {
       "logs:CreateLogStream",
       "logs:PutLogEvents",
     ]
-    resources = [
+    resources = compact([
       var.ecs_cluster.create ? "arn:aws:logs:${var.default_region}:${var.account_number}:bedrock-hpo-ecs-cluster-${substr(var.account_shortname, 8, 3)}:log-stream:*" : "",
       var.spot_indexer.create ? "arn:aws:logs:${var.default_region}:${var.account_number}:bedrock-hpo-${local.spot_indexer.svc_name}-${substr(var.account_shortname, 8, 3)}:log-stream:*" : ""
-    ]
+    ])
   }
 }
 

@@ -35,7 +35,7 @@ ecs_cluster = {
 }
 
 spot_indexer = {
-  create          = true
+  create          = false
   protect         = false
   task_worker_qty = 1
   task_cpu        = 256
